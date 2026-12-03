@@ -82,6 +82,8 @@ Proposed levels, measured in **trading days unresolved** since `firstUnresolvedA
 
 The channels today are Telegram plus a transient SSE notification that only reaches an open dashboard, and the bot cannot receive replies, so "did anyone see it" is unknown. See section 9 (questions 2 and 3).
 
+**Actionability (added 2026-12-03, after two months with the block still in place).** The one action that unblocks `failed_needs_review`, `POST /api/autopilot/etf-rotation/clear-review`, has **no dashboard control** (nothing in `frontend/src` references it) and needs an admin credential. Today's reminder says only "clear via POST ..." - no command, no hint where the token comes from, and no statement of when it is safe to do (market open). A human-dependent step with that much friction is a likely reason the block outlived a month of daily reminders. Every L0-L2 message therefore carries: the exact ready-to-run command (token read from an environment variable, never inlined), the earliest safe time, and a one-line statement of what the bot will do afterwards. A dashboard action (the same pattern as the circuit-breaker reset form: required reason, audit entry, Telegram confirmation) is part of L3. Both are Phase 1 - they add no trading authority, only reduce the friction of the human step that remains.
+
 ## 7. Observability and tests
 
 - `GET /etf-rotation/review` gains `awaitingSellFill { pendingSells, firstUnresolvedAt, recoveryChecks, verdicts }` and `unresolvedForTradingDays`.
