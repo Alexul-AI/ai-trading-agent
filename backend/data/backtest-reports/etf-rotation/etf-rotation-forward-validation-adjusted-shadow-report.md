@@ -1,13 +1,13 @@
 # ETF rotation ADJUSTED-SHADOW forward validation report
 
-Generated: 2026-12-01T11:39:57.574Z
+Generated: 2026-12-08T08:05:50.264Z
 Target anchor (adjustment=all shadow-tracking decided): 2026-08-08
 
 **ADJUSTED-SHADOW TRACKING - methodology evidence, not production clearance.** This track simulates the same two config variants under `adjustment=all` (dividend/distribution-adjusted bars) instead of the live `raw` default - it answers "would `adjustment=all` change forward results," not "does candidate-hold3 beat baseline-2 under the current production methodology" (see the separate raw-production forward-validation report for that - its own clock is untouched by this track). Does not by itself trigger any live or config change. Full decision plan: `docs/product/ROADMAP.md` Phase 2.
 
 ## Simulated window (fresh cash start, pinned to the anchor)
-- baseline-2: 2026-08-10 to 2026-11-30 (79 trading days)
-- candidate-hold3: 2026-08-10 to 2026-11-30 (79 trading days)
+- baseline-2: 2026-08-10 to 2026-12-07 (84 trading days)
+- candidate-hold3: 2026-08-10 to 2026-12-07 (84 trading days)
 - Achieved start is 2 calendar day(s) after the target anchor (the anchor fell on a non-trading day; still no pre-anchor data included).
 
 Both simulations start with pure cash and execute their first rebalance immediately on day one (isMonthlyRebalanceDate's "first simulated day" rule). The simulated window is pinned to never start earlier than the anchor (via runEtfRotationWindowAnalysis's simStartDateOverride) - pre-anchor price history is used only to warm up momentum/SMA indicators, never simulated or traded. This fixes a real bug caught in review before merge: an earlier version of this script let the simulation start wherever warmup happened to clear, which drifted 26 calendar days before the anchor and included pre-anchor performance in what was meant to be a forward-only read (see PR #31 review).
@@ -15,13 +15,13 @@ Both simulations start with pure cash and execute their first rebalance immediat
 ## Result (NEXT_OPEN)
 | series | return% | maxDD% | trading days | rebalances |
 |---|---|---|---|---|
-| baseline-2 | -6.57 | -13.10 | 79 | 4 |
-| candidate-hold3 | -6.93 | -12.24 | 79 | 4 |
+| baseline-2 | -6.78 | -13.10 | 84 | 5 |
+| candidate-hold3 | -6.79 | -12.24 | 84 | 5 |
 
 
 ## Benchmarks (same period, context)
-- SPY buy & hold: -5.06%
-- Equal-weight 5-ETF (approx. - simple average of individual price returns, not a whole-share rebalanced sim): -7.54%
+- SPY buy & hold: -6.49%
+- Equal-weight 5-ETF (approx. - simple average of individual price returns, not a whole-share rebalanced sim): -7.42%
 
 ## Decisions - baseline-2
 - 2026-08-11 BUY QQQ - 6 sh @ $722.62 (~43.6% of equity)
@@ -38,6 +38,9 @@ Both simulations start with pure cash and execute their first rebalance immediat
 - 2026-11-03 SELL QQQ - 6 sh @ $683.79 (~42.7% of equity)
 - 2026-11-03 BUY SPY - 6 sh @ $752.99 (~47.1% of equity)
 - 2026-11-03 BUY EFA - 46 sh @ $103.80 (~49.7% of equity)
+- 2026-12-02 SELL SPY - 6 sh @ $737.58 (~46.9% of equity)
+- 2026-12-02 SELL EFA - 46 sh @ $101.48 (~49.5% of equity)
+- 2026-12-02 BUY SPY - 6 sh @ $738.32 (~47.0% of equity)
 
 ## Decisions - candidate-hold3
 - 2026-08-11 BUY QQQ - 4 sh @ $722.62 (~29.1% of equity)
@@ -61,6 +64,10 @@ Both simulations start with pure cash and execute their first rebalance immediat
 - 2026-11-03 BUY SPY - 4 sh @ $752.99 (~31.4% of equity)
 - 2026-11-03 BUY EFA - 30 sh @ $103.80 (~32.5% of equity)
 - 2026-11-03 BUY QQQ - 4 sh @ $684.47 (~28.6% of equity)
+- 2026-12-02 SELL SPY - 4 sh @ $737.58 (~31.4% of equity)
+- 2026-12-02 SELL QQQ - 4 sh @ $665.25 (~28.3% of equity)
+- 2026-12-02 SELL EFA - 30 sh @ $101.48 (~32.4% of equity)
+- 2026-12-02 BUY SPY - 4 sh @ $738.32 (~31.4% of equity)
 
 ## Pre-declared read criteria (written before any forward data existed)
 - 0 rebalances: nothing to read yet.
@@ -69,7 +76,7 @@ Both simulations start with pure cash and execute their first rebalance immediat
 - Regardless of the read at any sample size: this is supplementary color on top of the already-completed historical multi-window validation (PR #27/#28), not a replacement for it. It does not by itself trigger promoting candidate-hold3 to DEFAULT_ETF_ROTATION_CONFIG - that stays a separate, explicit, user-approved step.
 
 ## Current read
-4 rebalances since the anchor - candidate-hold3 holding up so far (maxDD not worse, return within 5pt tolerance of baseline-2).
+5 rebalances since the anchor - candidate-hold3 holding up so far (maxDD not worse, return within 5pt tolerance of baseline-2).
 
 **ADJUSTED-SHADOW TRACK**: this read is about candidate-hold3 vs baseline-2 UNDER adjustment=all specifically - it is not a read on production (raw) methodology, has its own separate clock from the raw-production track, and does not by itself trigger any live or config change.
 

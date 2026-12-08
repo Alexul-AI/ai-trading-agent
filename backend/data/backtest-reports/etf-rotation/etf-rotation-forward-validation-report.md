@@ -1,11 +1,11 @@
 # ETF rotation forward validation report
 
-Generated: 2026-12-01T11:39:56.138Z
+Generated: 2026-12-08T08:05:49.223Z
 Target anchor (candidate-hold3 named, historical out-of-sample declared exhausted): 2026-07-14
 
 ## Simulated window (fresh cash start, pinned to the anchor)
-- baseline-2: 2026-07-14 to 2026-11-30 (98 trading days)
-- candidate-hold3: 2026-07-14 to 2026-11-30 (98 trading days)
+- baseline-2: 2026-07-14 to 2026-12-07 (103 trading days)
+- candidate-hold3: 2026-07-14 to 2026-12-07 (103 trading days)
 - Achieved start is exactly on the target anchor (no pre-anchor data included).
 
 Both simulations start with pure cash and execute their first rebalance immediately on day one (isMonthlyRebalanceDate's "first simulated day" rule). The simulated window is pinned to never start earlier than the anchor (via runEtfRotationWindowAnalysis's simStartDateOverride) - pre-anchor price history is used only to warm up momentum/SMA indicators, never simulated or traded. This fixes a real bug caught in review before merge: an earlier version of this script let the simulation start wherever warmup happened to clear, which drifted 26 calendar days before the anchor and included pre-anchor performance in what was meant to be a forward-only read (see PR #31 review).
@@ -13,13 +13,13 @@ Both simulations start with pure cash and execute their first rebalance immediat
 ## Result (NEXT_OPEN)
 | series | return% | maxDD% | trading days | rebalances |
 |---|---|---|---|---|
-| baseline-2 | -5.29 | -13.01 | 98 | 5 |
-| candidate-hold3 | -5.19 | -12.24 | 98 | 5 |
+| baseline-2 | -5.49 | -13.01 | 103 | 6 |
+| candidate-hold3 | -5.04 | -12.24 | 103 | 6 |
 
 
 ## Benchmarks (same period, context)
-- SPY buy & hold: -2.63%
-- Equal-weight 5-ETF (approx. - simple average of individual price returns, not a whole-share rebalanced sim): -5.69%
+- SPY buy & hold: -4.10%
+- Equal-weight 5-ETF (approx. - simple average of individual price returns, not a whole-share rebalanced sim): -5.59%
 
 ## Decisions - baseline-2
 - 2026-07-15 BUY QQQ - 6 sh @ $724.52 (~43.6% of equity)
@@ -40,6 +40,9 @@ Both simulations start with pure cash and execute their first rebalance immediat
 - 2026-11-03 SELL QQQ - 6 sh @ $683.79 (~42.2% of equity)
 - 2026-11-03 BUY SPY - 6 sh @ $752.99 (~46.4% of equity)
 - 2026-11-03 BUY EFA - 47 sh @ $103.80 (~50.1% of equity)
+- 2026-12-02 SELL SPY - 6 sh @ $737.58 (~46.3% of equity)
+- 2026-12-02 SELL EFA - 47 sh @ $101.48 (~49.9% of equity)
+- 2026-12-02 BUY SPY - 6 sh @ $738.32 (~46.3% of equity)
 
 ## Decisions - candidate-hold3
 - 2026-07-15 BUY QQQ - 4 sh @ $724.52 (~29.0% of equity)
@@ -69,6 +72,10 @@ Both simulations start with pure cash and execute their first rebalance immediat
 - 2026-11-03 BUY SPY - 4 sh @ $752.99 (~30.9% of equity)
 - 2026-11-03 BUY EFA - 31 sh @ $103.80 (~33.0% of equity)
 - 2026-11-03 BUY QQQ - 4 sh @ $684.47 (~28.0% of equity)
+- 2026-12-02 SELL SPY - 4 sh @ $737.58 (~30.8% of equity)
+- 2026-12-02 SELL QQQ - 4 sh @ $665.25 (~27.8% of equity)
+- 2026-12-02 SELL EFA - 31 sh @ $101.48 (~32.9% of equity)
+- 2026-12-02 BUY SPY - 4 sh @ $738.32 (~30.9% of equity)
 
 ## Pre-declared read criteria (written before any forward data existed)
 - 0 rebalances: nothing to read yet.
@@ -77,7 +84,7 @@ Both simulations start with pure cash and execute their first rebalance immediat
 - Regardless of the read at any sample size: this is supplementary color on top of the already-completed historical multi-window validation (PR #27/#28), not a replacement for it. It does not by itself trigger promoting candidate-hold3 to DEFAULT_ETF_ROTATION_CONFIG - that stays a separate, explicit, user-approved step.
 
 ## Current read
-5 rebalances since the anchor - candidate-hold3 holding up so far (maxDD not worse, return within 5pt tolerance of baseline-2).
+6 rebalances since the anchor - candidate-hold3 holding up so far (maxDD not worse, return within 5pt tolerance of baseline-2).
 
 ## Caveats
 - Raw Alpaca bars (adjustment=raw) - no dividends/distributions, same caveat as every other ETF rotation report in this repo.
