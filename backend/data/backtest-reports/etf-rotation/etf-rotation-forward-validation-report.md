@@ -1,11 +1,11 @@
 # ETF rotation forward validation report
 
-Generated: 2026-12-08T08:05:49.223Z
+Generated: 2026-12-15T16:37:12.807Z
 Target anchor (candidate-hold3 named, historical out-of-sample declared exhausted): 2026-07-14
 
 ## Simulated window (fresh cash start, pinned to the anchor)
-- baseline-2: 2026-07-14 to 2026-12-07 (103 trading days)
-- candidate-hold3: 2026-07-14 to 2026-12-07 (103 trading days)
+- baseline-2: 2026-07-14 to 2026-12-15 (109 trading days)
+- candidate-hold3: 2026-07-14 to 2026-12-15 (109 trading days)
 - Achieved start is exactly on the target anchor (no pre-anchor data included).
 
 Both simulations start with pure cash and execute their first rebalance immediately on day one (isMonthlyRebalanceDate's "first simulated day" rule). The simulated window is pinned to never start earlier than the anchor (via runEtfRotationWindowAnalysis's simStartDateOverride) - pre-anchor price history is used only to warm up momentum/SMA indicators, never simulated or traded. This fixes a real bug caught in review before merge: an earlier version of this script let the simulation start wherever warmup happened to clear, which drifted 26 calendar days before the anchor and included pre-anchor performance in what was meant to be a forward-only read (see PR #31 review).
@@ -13,13 +13,13 @@ Both simulations start with pure cash and execute their first rebalance immediat
 ## Result (NEXT_OPEN)
 | series | return% | maxDD% | trading days | rebalances |
 |---|---|---|---|---|
-| baseline-2 | -5.49 | -13.01 | 103 | 6 |
-| candidate-hold3 | -5.04 | -12.24 | 103 | 6 |
+| baseline-2 | -7.05 | -13.01 | 109 | 6 |
+| candidate-hold3 | -6.08 | -12.24 | 109 | 6 |
 
 
 ## Benchmarks (same period, context)
-- SPY buy & hold: -4.10%
-- Equal-weight 5-ETF (approx. - simple average of individual price returns, not a whole-share rebalanced sim): -5.59%
+- SPY buy & hold: -7.57%
+- Equal-weight 5-ETF (approx. - simple average of individual price returns, not a whole-share rebalanced sim): -7.65%
 
 ## Decisions - baseline-2
 - 2026-07-15 BUY QQQ - 6 sh @ $724.52 (~43.6% of equity)
